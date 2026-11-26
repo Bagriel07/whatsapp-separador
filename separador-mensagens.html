@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separador de mensagens</title>
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --card: #ffffff;
+    --ink: #1f1d1a;
+    --muted: #6b665e;
+    --line: #e2ded6;
+    --accent: #1d7a55;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2f1e9;
+    --bubble: #dcf3e6;
+    --warn: #a4501c;
+    --warn-soft: #fbeee3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412;
+      --card: #1f1e1b;
+      --ink: #ece8e1;
+      --muted: #9d978c;
+      --line: #34322d;
+      --accent: #43b384;
+      --accent-ink: #0c1a13;
+      --accent-soft: #1c3328;
+      --bubble: #203a2e;
+      --warn: #e5975f;
+      --warn-soft: #36261b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; }
+  header { margin-bottom: 22px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .panel + .panel { margin-top: 16px; }
+  .panel h2 { font-size: 14px; margin: 0 0 10px; }
+
+  textarea {
+    width: 100%;
+    min-height: 340px;
+    resize: vertical;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.55;
+  }
+  textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .linha-texto {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; font-size: 13px; color: var(--muted);
+  }
+  .link-btn {
+    background: none; border: none; padding: 2px 4px; color: var(--muted);
+    font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline;
+  }
+  .link-btn:hover { color: var(--ink); }
+
+  .campos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .campo label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .campo input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 14px; cursor: pointer; }
+  .check input { margin-top: 3px; accent-color: var(--accent); }
+  .check small { display: block; color: var(--muted); font-size: 12.5px; }
+
+  ol.passos { margin: 0; padding-left: 20px; font-size: 14px; }
+  ol.passos li + li { margin-top: 4px; }
+  .dica { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.92em;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0 4px;
+  }
+
+  /* Coluna da direita */
+  .barra {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--bg);
+    padding: 0 0 12px;
+  }
+  .barra-botoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .resumo { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .resumo strong { color: var(--ink); font-weight: 600; }
+  .dist { font-variant-numeric: tabular-nums; }
+  .aviso {
+    margin: 10px 0 0; padding: 8px 12px; border-radius: 9px;
+    background: var(--warn-soft); color: var(--warn); font-size: 13.5px;
+  }
+  .aviso:empty { display: none; }
+
+  button {
+    font: inherit; font-size: 14px; cursor: pointer;
+    border-radius: 10px; padding: 8px 14px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  button:hover:not(:disabled) { border-color: var(--muted); }
+  button.primary {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.07); border-color: var(--accent); }
+  button:disabled { opacity: 0.55; cursor: default; }
+
+  .vazio {
+    border: 1.5px dashed var(--line); border-radius: 14px;
+    padding: 48px 20px; text-align: center; color: var(--muted);
+  }
+
+  .grupo {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: opacity 0.15s;
+  }
+  .grupo + .grupo { margin-top: 12px; }
+  .grupo.proximo { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .grupo.copiado { opacity: 0.6; }
+  .grupo.copiado:hover { opacity: 1; }
+  .grupo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .grupo-titulo { font-weight: 600; }
+  .grupo-meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .grupo-acoes { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .pill {
+    font-size: 12px; padding: 2px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+
+  .bolhas { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .bolha {
+    align-self: flex-end;
+    max-width: 94%;
+    background: var(--bubble);
+    border-radius: 12px 12px 4px 12px;
+    padding: 6px 10px 5px;
+    font-size: 14px;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+  }
+  .bolha .n {
+    float: right;
+    margin: 5px 0 0 12px;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .bolha.excedeu .n { color: var(--warn); font-weight: 700; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px;
+    transform: translate(-50%, 20px);
+    background: var(--ink); color: var(--bg);
+    padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    max-width: calc(100vw - 32px);
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Separador de mensagens</h1>
+    <p class="sub">Cole o texto, ele é dividido em mensagens curtas e em grupos. Depois é só copiar o script de cada grupo para o WhatsApp Web.</p>
+  </header>
+
+  <div class="layout">
+    <!-- Esquerda: texto e ajustes -->
+    <div>
+      <div class="panel">
+        <textarea id="texto" placeholder="Cole aqui o texto completo…" spellcheck="false"></textarea>
+        <div class="linha-texto">
+          <span id="contagem">0 caracteres</span>
+          <button class="link-btn" id="limpar" type="button">Limpar texto</button>
+        </div>
+
+        <div class="campos">
+          <div class="campo">
+            <label for="limite">Máx. caracteres</label>
+            <input id="limite" type="number" min="20" step="1" value="154">
+          </div>
+          <div class="campo">
+            <label for="grupos">Grupos</label>
+            <input id="grupos" type="number" min="1" max="50" step="1" value="6">
+          </div>
+          <div class="campo">
+            <label for="delay">Intervalo (s)</label>
+            <input id="delay" type="number" min="0" step="0.5" value="1">
+          </div>
+        </div>
+
+        <label class="check">
+          <input id="frases" type="checkbox" checked>
+          <span>Quebrar de preferência no fim das frases
+            <small>Evita cortar uma frase no meio quando dá. Desligado, cada mensagem é enchida até o limite.</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="panel">
+        <h2>Como enviar</h2>
+        <ol class="passos">
+          <li>Abra o WhatsApp Web na conversa e clique na caixa de mensagem.</li>
+          <li>Aqui, clique em <b>Copiar grupo</b>.</li>
+          <li>No WhatsApp Web: <b>F12</b> → aba <b>Console</b>, cole (Ctrl+V) e dê Enter.</li>
+          <li>Espere terminar e volte aqui para copiar o próximo.</li>
+        </ol>
+        <p class="dica">Para mandar na mão: <code>###</code> no texto força o começo de uma mensagem nova, e <code>%%%</code> força o começo de um grupo novo.</p>
+      </div>
+    </div>
+
+    <!-- Direita: grupos -->
+    <div>
+      <div class="barra">
+        <div class="barra-botoes">
+          <button class="primary" id="proximo" type="button" disabled>Copiar grupo 1</button>
+          <button id="recomecar" type="button" disabled>Recomeçar</button>
+          <button id="tripa" type="button" disabled title="Copia no formato antigo (### e %%%), para usar no gerar_mensagens.py">Copiar com ### / %%%</button>
+        </div>
+        <p class="resumo" id="resumo"></p>
+        <p class="aviso" id="aviso"></p>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // ==========================================================================
+  // SEPARAÇÃO DO TEXTO
+  // ==========================================================================
+
+  // Conta caracteres como o Python (emoji = 1), não como o JS (emoji = 2).
+  const tam = (s) => Array.from(s).length;
+
+  const FIM_FRASE = /[.!?…]+["'”’»)\]]*$/u;
+  const FIM_ORACAO = /([,;:]["'”’»)\]]*|^[—–-])$/u;
+  const TEM_LETRA = /[\p{L}\p{N}]/u;
+  const COMECA_MAIUSCULA = /^["'“‘«(]*\p{Lu}/u;
+
+  // Palavra maior que o limite (ex.: link) é fatiada, porque não tem outro jeito.
+  function fatiar(palavra, limite) {
+    const chars = Array.from(palavra);
+    const pedacos = [];
+    for (let i = 0; i < chars.length; i += limite) pedacos.push(chars.slice(i, i + limite).join(''));
+    return pedacos;
+  }
+
+  // Quebra em palavras, guardando onde cada linha/parágrafo terminava.
+  function tokenizar(bloco, limite) {
+    const tokens = [];
+    for (const linha of bloco.split(/\r?\n/)) {
+      const palavras = linha.split(/\s+/).filter(Boolean);
+      for (const p of palavras) {
+        const partes = tam(p) <= limite ? [p] : fatiar(p, limite);
+        for (const parte of partes) tokens.push({ t: parte, fimLinha: false });
+      }
+      if (palavras.length) tokens[tokens.length - 1].fimLinha = true;
+    }
+    return tokens;
+  }
+
+  // Quão bom é cortar depois deste token: 3 = fim de frase, 2 = vírgula/;/:, 0 = qualquer lugar.
+  function pontuacaoCorte(token, seguinte) {
+    if (token.fimLinha || FIM_FRASE.test(token.t)) return 3;
+    if (!TEM_LETRA.test(token.t) && seguinte && COMECA_MAIUSCULA.test(seguinte.t)) return 3; // "…amor 😍 Hoje…"
+    if (FIM_ORACAO.test(token.t)) return 2;
+    return 0;
+  }
+
+  const comprimento = (tokens) => tokens.reduce((s, x, i) => s + tam(x.t) + (i ? 1 : 0), 0);
+  const juntar = (tokens) => tokens.map((x) => x.t).join(' ');
+
+  // Escolhe onde fechar a mensagem atual. Só aceita cortar cedo num fim de
+  // frase se a mensagem já tiver pelo menos metade do limite (vírgula: 75%).
+  function melhorCorte(atual, proximo, limite) {
+    let corte = atual.length;
+    let melhor = 0;
+    let acumulado = 0;
+    for (let i = 0; i < atual.length; i++) {
+      acumulado += tam(atual[i].t) + (i ? 1 : 0);
+      const s = pontuacaoCorte(atual[i], atual[i + 1] || proximo);
+      const minimo = s === 3 ? 0.5 : s === 2 ? 0.75 : Infinity;
+      if (s > 0 && acumulado >= limite * minimo && s >= melhor) {
+        melhor = s;
+        corte = i + 1;
+      }
+    }
+    return corte;
+  }
+
+  function segmentar(bloco, limite, preferirFrases) {
+    const tokens = tokenizar(bloco, limite);
+    const trechos = [];
+    let atual = [];
+    for (const tk of tokens) {
+      while (atual.length && comprimento(atual) + 1 + tam(tk.t) > limite) {
+        const corte = preferirFrases ? melhorCorte(atual, tk, limite) : atual.length;
+        trechos.push(juntar(atual.slice(0, corte)));
+        atual = atual.slice(corte);
+      }
+      atual.push(tk);
+    }
+    if (atual.length) trechos.push(juntar(atual));
+    return trechos;
+  }
+
+  // Divide o mais igual possível; as sobras vão para os últimos grupos (25 → 4,4,4,4,4,5).
+  function distribuir(trechos, qtdGrupos) {
+    const n = trechos.length;
+    if (!n) return [];
+    const g = Math.min(qtdGrupos, n);
+    const base = Math.floor(n / g);
+    const resto = n % g;
+    const grupos = [];
+    let k = 0;
+    for (let i = 0; i < g; i++) {
+      const t = base + (i >= g - resto ? 1 : 0);
+      grupos.push(trechos.slice(k, k + t));
+      k += t;
+    }
+    return grupos;
+  }
+
+  function processar(texto, cfg) {
+    const t = texto.trim();
+    if (!t) return { grupos: [], manual: false };
+    const segmentarBloco = (bloco) =>
+      bloco.split('###').map((s) => s.trim()).filter(Boolean)
+        .flatMap((b) => segmentar(b, cfg.limite, cfg.frases));
+
+    if (t.includes('%%%')) {
+      const grupos = t.split('%%%').map((s) => s.trim()).filter(Boolean)
+        .map(segmentarBloco).filter((g) => g.length);
+      return { grupos, manual: true };
+    }
+    return { grupos: distribuir(segmentarBloco(t), cfg.grupos), manual: false };
+  }
+
+  // ==========================================================================
+  // SCRIPT PARA O CONSOLE DO WHATSAPP WEB (mesma lógica do gerar_mensagens.py)
+  // ==========================================================================
+  function gerarScript(partes, num, total, delayMs) {
+    const lista = JSON.stringify(partes, null, 2).replace(/\n/g, '\n  ');
+    return `// GRUPO ${num} DE ${total} (${partes.length} mensagens)
+(async function () {
+  const PARTES = ${lista};
+  const DELAY = ${delayMs};
+
+  const caixaTexto = document.activeElement;
+  if (!caixaTexto || caixaTexto.getAttribute('contenteditable') !== 'true') {
+    return alert("ERRO: Clique na caixa de mensagem do WhatsApp antes de colar!");
+  }
+
+  const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  console.log("Iniciando envio do GRUPO ${num}...");
+
+  for (let i = 0; i < PARTES.length; i++) {
+    caixaTexto.focus();
+    document.execCommand('insertText', false, PARTES[i]);
+    await esperar(300);
+    caixaTexto.dispatchEvent(new KeyboardEvent('keydown', {
+      bubbles: true, cancelable: true, keyCode: 13, which: 13, key: 'Enter'
+    }));
+    console.log("  " + (i + 1) + "/" + PARTES.length + " enviada");
+    await esperar(DELAY);
+  }
+
+  console.log("Grupo ${num} finalizado!");
+})();
+`;
+  }
+
+  // ==========================================================================
+  // INTERFACE
+  // ==========================================================================
+  const $ = (s) => document.querySelector(s);
+  const ui = {
+    texto: $('#texto'), limite: $('#limite'), grupos: $('#grupos'), delay: $('#delay'), frases: $('#frases'),
+    contagem: $('#contagem'), limpar: $('#limpar'),
+    proximo: $('#proximo'), recomecar: $('#recomecar'), tripa: $('#tripa'),
+    resumo: $('#resumo'), aviso: $('#aviso'), lista: $('#lista'), toast: $('#toast'),
+  };
+  const CHAVE = 'separador-mensagens-v1';
+
+  let resultado = { grupos: [], manual: false };
+  let copiados = new Set(); // assinaturas dos grupos já copiados
+  const assinatura = (g, i) => i + '|' + JSON.stringify(g);
+  const fmt = (n) => n.toLocaleString('pt-BR');
+  const pl = (n, um, varios) => `${fmt(n)} ${n === 1 ? um : varios}`;
+
+  function el(tag, attrs = {}, ...filhos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (k === 'class') n.className = v;
+      else n.setAttribute(k, v);
+    }
+    for (const f of filhos.flat()) if (f != null && f !== false) n.append(f);
+    return n;
+  }
+
+  function lerConfig() {
+    const num = (v, padrao, min, max) => {
+      const n = parseFloat(String(v).replace(',', '.'));
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : padrao;
+    };
+    return {
+      limite: Math.round(num(ui.limite.value, 154, 20, 10000)),
+      grupos: Math.round(num(ui.grupos.value, 6, 1, 50)),
+      delay: num(ui.delay.value, 1, 0, 120),
+      frases: ui.frases.checked,
+    };
+  }
+
+  function salvar() {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify({
+        texto: ui.texto.value, limite: ui.limite.value, grupos: ui.grupos.value,
+        delay: ui.delay.value, frases: ui.frases.checked, copiados: [...copiados],
+      }));
+    } catch (e) { /* sem armazenamento: tudo bem */ }
+  }
+
+  function carregar() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+      if (!s) return;
+      ui.texto.value = s.texto || '';
+      ui.limite.value = s.limite ?? 154;
+      ui.grupos.value = s.grupos ?? 6;
+      ui.delay.value = s.delay ?? 1;
+      ui.frases.checked = s.frases ?? true;
+      copiados = new Set(s.copiados || []);
+    } catch (e) { /* ignora */ }
+  }
+
+  let timerToast;
+  function toast(msg) {
+    ui.toast.textContent = msg;
+    ui.toast.classList.add('on');
+    clearTimeout(timerToast);
+    timerToast = setTimeout(() => ui.toast.classList.remove('on'), 2800);
+  }
+
+  async function copiar(texto) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    } catch (e) {
+      const ta = el('textarea', { style: 'position:fixed;opacity:0;top:0;left:0' });
+      ta.value = texto;
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function atualizar() {
+    const cfg = lerConfig();
+    resultado = processar(ui.texto.value, cfg);
+    const sigs = resultado.grupos.map(assinatura);
+    // Mantém "copiado" só nos grupos que não mudaram.
+    copiados = new Set([...copiados].filter((s) => sigs.includes(s)));
+    render(cfg);
+    salvar();
+  }
+
+  function render(cfg) {
+    const { grupos, manual } = resultado;
+    const sigs = grupos.map(assinatura);
+    const total = grupos.reduce((s, g) => s + g.length, 0);
+
+    ui.contagem.textContent = pl(tam(ui.texto.value), 'caractere', 'caracteres');
+
+    if (!total) {
+      ui.resumo.textContent = '';
+      ui.aviso.textContent = '';
+      ui.proximo.textContent = 'Copiar grupo 1';
+      ui.proximo.disabled = ui.recomecar.disabled = ui.tripa.disabled = true;
+      ui.lista.replaceChildren(el('div', { class: 'vazio' }, 'As mensagens separadas aparecem aqui.'));
+      return;
+    }
+
+    ui.resumo.replaceChildren(
+      el('strong', {}, pl(total, 'mensagem', 'mensagens')), ' em ',
+      el('strong', {}, pl(grupos.length, 'grupo', 'grupos')), '  ·  ',
+      el('span', { class: 'dist' }, grupos.map((g) => g.length).join(' · ')),
+    );
+
+    if (manual) ui.aviso.textContent = 'O texto tem %%%, então os grupos seguem essas marcações (o campo "Grupos" foi ignorado).';
+    else if (total < cfg.grupos) ui.aviso.textContent = `Só deu ${pl(total, 'mensagem', 'mensagens')}, então ficaram ${pl(total, 'grupo', 'grupos')}.`;
+    else ui.aviso.textContent = '';
+
+    const prox = sigs.findIndex((s) => !copiados.has(s));
+    ui.proximo.disabled = prox === -1;
+    ui.proximo.textContent = prox === -1 ? 'Todos os grupos copiados ✓' : `Copiar grupo ${prox + 1} de ${grupos.length}`;
+    ui.recomecar.disabled = copiados.size === 0;
+    ui.tripa.disabled = false;
+
+    ui.lista.replaceChildren(...grupos.map((g, i) => {
+      const foi = copiados.has(sigs[i]);
+      const chars = g.reduce((s, t) => s + tam(t), 0);
+      return el('section', { class: 'grupo' + (foi ? ' copiado' : '') + (i === prox ? ' proximo' : '') },
+        el('div', { class: 'grupo-head' },
+          el('div', {},
+            el('div', { class: 'grupo-titulo' }, `Grupo ${i + 1}`),
+            el('div', { class: 'grupo-meta' }, `${pl(g.length, 'mensagem', 'mensagens')} · ${pl(chars, 'caractere', 'caracteres')}`),
+          ),
+          el('div', { class: 'grupo-acoes' },
+            foi ? el('span', { class: 'pill' }, 'Copiado') : null,
+            el('button', { type: 'button', class: i === prox ? 'primary' : '', onclick: () => copiarGrupo(i) },
+              foi ? 'Copiar de novo' : 'Copiar grupo'),
+          ),
+        ),
+        el('div', { class: 'bolhas' },
+          g.map((t) => el('div', { class: 'bolha' + (tam(t) > cfg.limite ? ' excedeu' : '') },
+            el('span', { class: 'n' }, String(tam(t))), t)),
+        ),
+      );
+    }));
+  }
+
+  async function copiarGrupo(i) {
+    const cfg = lerConfig();
+    const g = resultado.grupos[i];
+    if (!g) return;
+    const ok = await copiar(gerarScript(g, i + 1, resultado.grupos.length, Math.round(cfg.delay * 1000)));
+    if (!ok) return toast('Não consegui copiar. Tente de novo.');
+    copiados.add(assinatura(g, i));
+    render(cfg);
+    salvar();
+    toast(`Grupo ${i + 1} copiado. Cole no Console (F12) do WhatsApp Web.`);
+  }
+
+  // Eventos
+  let timerTexto;
+  ui.texto.addEventListener('input', () => { clearTimeout(timerTexto); timerTexto = setTimeout(atualizar, 120); });
+  for (const campo of [ui.limite, ui.grupos, ui.delay, ui.frases]) {
+    campo.addEventListener('input', atualizar);
+    campo.addEventListener('change', atualizar);
+  }
+  ui.proximo.addEventListener('click', () => {
+    const i = resultado.grupos.map(assinatura).findIndex((s) => !copiados.has(s));
+    if (i !== -1) copiarGrupo(i);
+  });
+  ui.recomecar.addEventListener('click', () => { copiados.clear(); render(lerConfig()); salvar(); });
+  ui.tripa.addEventListener('click', async () => {
+    const ok = await copiar(resultado.grupos.map((g) => g.join('###')).join('%%%'));
+    toast(ok ? 'Copiado no formato ### / %%% (serve no gerar_mensagens.py).' : 'Não consegui copiar.');
+  });
+  ui.limpar.addEventListener('click', () => {
+    if (ui.texto.value.trim() && !confirm('Apagar o texto?')) return;
+    ui.texto.value = '';
+    copiados.clear();
+    atualizar();
+    ui.texto.focus();
+  });
+
+  carregar();
+  atualizar();
+</script>
+</body>
+</html>
