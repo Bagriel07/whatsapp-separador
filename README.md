@@ -2,9 +2,11 @@
 
 Página para dividir um texto longo em mensagens curtas, separar essas mensagens em grupos e gerar, para cada grupo, um script que as envia uma por uma no WhatsApp Web.
 
+**Usar online:** https://bagriel07.github.io/whatsapp-separador/
+
 ## Como usar
 
-1. Abra o `separador-mensagens.html` no navegador (é só dar dois cliques, não precisa instalar nada).
+1. Abra o link acima, ou o `index.html` no navegador (é só dar dois cliques, não precisa instalar nada).
 2. Cole o texto. As mensagens e os grupos aparecem na hora.
 3. No WhatsApp Web, abra a conversa e clique na caixa de mensagem.
 4. Na página, clique em **Copiar grupo**.
