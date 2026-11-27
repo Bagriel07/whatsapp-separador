@@ -46,11 +46,14 @@
   .editor__rodape { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
   .editor__contagem { color: var(--cinza-500); font-variant-numeric: tabular-nums; }
 
-  .ajustes { gap: var(--space-5); align-self: start; }
+  /* Exceção pedida ao MUSGO: cartão de ajustes arredondado, acompanhando a curva dos campos em pílula. */
+  .ajustes { gap: var(--space-5); align-self: start; border-radius: 28px; }
   .ajustes .mg-campo { min-width: 0; }
   .ajustes .mg-campo__msg { padding-left: var(--space-5); }
   .preferencia { align-items: flex-start; padding-top: var(--space-5); border-top: 1px solid var(--divisor); }
-  .preferencia .mg-check__input { top: var(--space-5); }
+  .preferencia .mg-check__input { top: var(--space-5); border-radius: var(--radius-pill); }
+  /* Exceção pedida ao MUSGO: checkbox redonda. */
+  .preferencia .mg-check__box { border-radius: var(--radius-pill); }
   .preferencia__texto { display: flex; flex-direction: column; gap: 2px; }
   .preferencia__ajuda { color: var(--cinza-500); font-weight: 400; }
 
@@ -75,7 +78,7 @@
   }
 
   .grupos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
-  .grupo { grid-column: span 6; gap: var(--space-4); }
+  .grupo { grid-column: span 6; gap: var(--space-4); --pad: var(--space-6); padding: var(--pad); }
   @media (max-width: 960px) { .grupo { grid-column: 1 / -1; } }
   .grupo--copiado { background: var(--off-white); box-shadow: none; }
   .grupo__topo { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
@@ -83,24 +86,67 @@
   .grupo__meta { margin: calc(var(--space-2) * -1) 0 0; color: var(--cinza-500); font-variant-numeric: tabular-nums; }
   .grupo__acao { margin-top: auto; align-self: flex-start; }
 
-  .msgs { list-style: none; margin: 0; padding: 0; }
-  .msg {
-    display: grid; grid-template-columns: 28px minmax(0, 1fr) 44px; gap: var(--space-4); align-items: start;
-    padding: var(--space-3) 0;
-    border-top: 1px solid var(--divisor);
+  /* Conversa no estilo WhatsApp. Exceção pedida ao MUSGO: bolhas arredondadas e cores do app. */
+  .chat {
+    --wa-fundo: #EFEAE2;
+    --wa-bolha: #D9FDD3;
+    --wa-texto: #111B21;
+    --wa-meta: #5E6E78;
+    --wa-visto: #8696A0;
+    --wa-lido: #53BDEB;
+    --wa-link: #027EB5;
+    flex: 1;
+    margin-inline: calc(var(--pad) * -1);
+    padding: var(--space-4) 26px var(--space-5) var(--space-5);
+    display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    background-color: var(--wa-fundo);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23D9CFBF' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate(10 12) rotate(-12 12 12)' d='M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z'/%3E%3Cpath transform='translate(80 8) rotate(18 12 12)' d='M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7'/%3E%3Cpath transform='translate(46 54) rotate(10 12 12)' d='M12 4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.3l5-.7z'/%3E%3Ccircle cx='120' cy='72' r='5'/%3E%3Cpath transform='translate(98 100) rotate(-20 12 12) scale(.8)' d='M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10z'/%3E%3Cpath transform='translate(14 94) rotate(-30 12 12)' d='M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7'/%3E%3Cpath d='M60 122h10M65 117v10M10 66h8M14 62v8'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 140px 140px;
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
-  .msg:last-child { border-bottom: 1px solid var(--divisor); }
-  .msg__num { padding-top: 4px; font-variant-numeric: tabular-nums; }
-  .msg__texto { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
-  .msg__tam {
-    display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 2px;
-    font-size: 13px; font-weight: 500; color: var(--cinza-500); font-variant-numeric: tabular-nums;
+  .bolha {
+    position: relative;
+    max-width: 88%;
+    padding: 6px 7px 8px 9px;
+    background: var(--wa-bolha);
+    color: var(--wa-texto);
+    border-radius: 7.5px;
+    filter: drop-shadow(0 1px 0.5px rgba(11, 20, 26, 0.13));
+    font-size: 14.2px; line-height: 19px;
+    overflow-wrap: anywhere;
   }
-  .msg__barra { width: 100%; height: 3px; background: var(--cinza-100); }
-  .msg__barra span { display: block; height: 100%; background: var(--musgo-300); }
+  .bolha--cauda { border-top-right-radius: 0; margin-top: 2px; }
+  .bolha--cauda::after {
+    content: '';
+    position: absolute; top: 0; right: -8px;
+    width: 8px; height: 13px;
+    background: var(--wa-bolha);
+    clip-path: path('M0 0H8C6.6 1.6 3.6 5.2 0 13Z');
+  }
+  .bolha__link { color: var(--wa-link); text-decoration: underline; text-underline-offset: 2px; }
+  /* Espaço invisível no fim do texto, do tamanho do rodapé, para o texto nunca passar por baixo dele. */
+  .bolha__espaco { display: inline-flex; visibility: hidden; padding-left: 10px; }
+  .bolha__meta { position: absolute; right: 7px; bottom: 4px; }
+  .bolha__espaco, .bolha__meta {
+    align-items: center; gap: 3px;
+    font-size: 11px; line-height: 15px; white-space: nowrap;
+    color: var(--wa-meta); font-variant-numeric: tabular-nums;
+  }
+  .bolha__meta { display: inline-flex; }
+  .bolha__visto { width: 16px; height: 11px; flex: none; color: var(--wa-visto); }
+  .chat--lido .bolha__visto { color: var(--wa-lido); }
+  .chat--anima .bolha__visto { animation: wa-ler .45s ease both; animation-delay: calc(var(--i) * 90ms + 120ms); }
+  @keyframes wa-ler {
+    0% { color: var(--wa-visto); transform: scale(1); }
+    55% { transform: scale(1.3); }
+    100% { color: var(--wa-lido); transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .chat--anima .bolha__visto { animation: none; } }
+
   @media (max-width: 560px) {
-    .grupo, .ajustes { padding: var(--space-5); }
-    .msg { gap: var(--space-3); }
+    .grupo { --pad: var(--space-5); }
+    .ajustes { padding: var(--space-5); }
+    .bolha { max-width: 92%; }
   }
 
   .vazio {
@@ -463,8 +509,12 @@
 
   const ICONE_COPIAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="0"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>';
 
+  // Visto duplo (desenho próprio).
+  const ICONE_VISTO = '<svg class="bolha__visto" viewBox="0 0 17 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.2l3.1 3.1L11.2 2"/><path d="M8.4 8.6l.7.7L15.7 2"/></svg>';
+
   let resultado = { grupos: [], manual: false };
   let copiados = new Set(); // assinaturas dos grupos já copiados
+  let recemCopiado = -1;    // grupo cujo visto deve animar para azul
   const assinatura = (g, i) => i + '|' + JSON.stringify(g);
   const fmt = (n) => n.toLocaleString('pt-BR');
   const pl = (n, um, varios) => `${fmt(n)} ${n === 1 ? um : varios}`;
@@ -480,6 +530,9 @@
     for (const f of filhos.flat()) if (f != null && f !== false) n.append(f);
     return n;
   }
+
+  // Pinta links de azul, como o WhatsApp.
+  const comLinks = (t) => t.split(/(https?:\/\/\S+)/).map((p, k) => (k % 2 ? el('span', { class: 'bolha__link' }, p) : p));
 
   function icone(svg) {
     const t = document.createElement('template');
@@ -576,15 +629,17 @@
       ),
       el('h3', { class: 'mg-h3 grupo__titulo' }, pl(g.length, 'mensagem', 'mensagens')),
       el('p', { class: 'mg-legenda grupo__meta' }, pl(chars, 'caractere', 'caracteres')),
-      el('ol', { class: 'msgs' },
-        g.map((t, j) => el('li', { class: 'msg' },
-          el('span', { class: 'mg-rotulo mg-rotulo--mudo msg__num', 'aria-hidden': 'true' }, dois(j + 1)),
-          el('span', { class: 'msg__texto' }, t),
-          el('span', { class: 'msg__tam', title: `${tam(t)} de ${cfg.limite} caracteres` },
-            String(tam(t)),
-            el('span', { class: 'msg__barra', 'aria-hidden': 'true' },
-              el('span', { style: `width:${Math.min(100, (tam(t) / cfg.limite) * 100).toFixed(1)}%` }))),
-        )),
+      el('div', {
+        class: 'chat' + (estado === 'copiado' ? ' chat--lido' : '') + (i === recemCopiado ? ' chat--anima' : ''),
+        role: 'list', 'aria-label': `Mensagens do grupo ${i + 1}`,
+      },
+        g.map((t, j) => {
+          const rodape = () => [el('span', {}, pl(tam(t), 'caractere', 'caracteres')), icone(ICONE_VISTO)];
+          return el('div', { class: 'bolha' + (j === 0 ? ' bolha--cauda' : ''), role: 'listitem', style: `--i:${j}` },
+            comLinks(t),
+            el('span', { class: 'bolha__espaco', 'aria-hidden': 'true' }, rodape()),
+            el('span', { class: 'bolha__meta' }, rodape()));
+        }),
       ),
       el('button', {
         type: 'button',
@@ -641,7 +696,9 @@
     const ok = await copiar(gerarScript(g, i + 1, resultado.grupos.length, Math.round(cfg.delay * 1000)));
     if (!ok) return toast('Não consegui copiar. Tente de novo.');
     copiados.add(assinatura(g, i));
+    recemCopiado = i;
     render(cfg);
+    recemCopiado = -1;
     salvar();
     toast(`Grupo ${i + 1} copiado. Cole no Console (F12) do WhatsApp Web.`);
   }
