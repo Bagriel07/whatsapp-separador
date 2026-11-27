@@ -6,7 +6,7 @@ Página para dividir um texto longo em mensagens curtas, separar essas mensagens
 
 ## Como usar
 
-1. Abra o link acima, ou o `index.html` no navegador (é só dar dois cliques, não precisa instalar nada).
+1. Abra o link acima, ou o `index.html` no navegador (é só dar dois cliques, não precisa instalar nada). A pasta `css` precisa estar junto, porque ela tem o visual (design system MUSGO).
 2. Cole o texto. As mensagens e os grupos aparecem na hora.
 3. No WhatsApp Web, abra a conversa e clique na caixa de mensagem.
 4. Na página, clique em **Copiar grupo**.

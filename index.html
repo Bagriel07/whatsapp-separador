@@ -4,270 +4,300 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Separador de mensagens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/musgo.css">
 <style>
-  :root {
-    --bg: #f4f2ee;
-    --card: #ffffff;
-    --ink: #1f1d1a;
-    --muted: #6b665e;
-    --line: #e2ded6;
-    --accent: #1d7a55;
-    --accent-ink: #ffffff;
-    --accent-soft: #e2f1e9;
-    --bubble: #dcf3e6;
-    --warn: #a4501c;
-    --warn-soft: #fbeee3;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #151412;
-      --card: #1f1e1b;
-      --ink: #ece8e1;
-      --muted: #9d978c;
-      --line: #34322d;
-      --accent: #43b384;
-      --accent-ink: #0c1a13;
-      --accent-soft: #1c3328;
-      --bubble: #203a2e;
-      --warn: #e5975f;
-      --warn-soft: #36261b;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
+  /* Estilos da página. Só variáveis do MUSGO (css/musgo.css), sem cores soltas. */
+  body { font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+
+  .container { max-width: 1280px; margin: 0 auto; padding-inline: clamp(20px, 5.5vw, 80px); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
+  .col-8 { grid-column: span 8; }
+  .col-4 { grid-column: span 4; }
+  @media (max-width: 960px) { .col-8, .col-4 { grid-column: 1 / -1; } }
+
+  /* Topo */
+  .topo { padding-top: var(--space-9); display: flex; flex-direction: column; gap: var(--space-5); }
+  .titulo {
     margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(48px, 8vw, 88px); line-height: 0.95; letter-spacing: -0.04em;
+    color: var(--preto);
   }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; }
-  header { margin-bottom: 22px; }
-  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .intro { margin: 0; max-width: 680px; color: var(--cinza-700); text-wrap: pretty; }
 
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 24px;
-    align-items: start;
-  }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  /* Seções */
+  .secao { padding-top: var(--space-9); display: flex; flex-direction: column; gap: var(--space-6); }
+  @media (max-width: 720px) { .topo, .secao { padding-top: var(--space-8); } }
 
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px;
+  /* 01 — Texto */
+  .editor { display: flex; flex-direction: column; gap: var(--space-3); }
+  .editor__area {
+    box-sizing: border-box; width: 100%; min-height: 460px; resize: vertical;
+    padding: var(--space-5);
+    border-radius: var(--radius-0); border: 1px solid var(--cinza-400);
+    background: var(--branco); box-shadow: var(--sombra-suave);
+    font-family: var(--font-sans); font-size: 17px; line-height: 1.6; color: var(--preto);
   }
-  .panel + .panel { margin-top: 16px; }
-  .panel h2 { font-size: 14px; margin: 0 0 10px; }
+  .editor__area::placeholder { color: var(--cinza-500); }
+  .editor__area:focus { outline: none; border-color: var(--musgo-500); box-shadow: var(--foco); }
+  .editor__rodape { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+  .editor__contagem { color: var(--cinza-500); font-variant-numeric: tabular-nums; }
 
-  textarea {
-    width: 100%;
-    min-height: 340px;
-    resize: vertical;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--ink);
-    font: inherit;
-    line-height: 1.55;
-  }
-  textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ajustes { gap: var(--space-5); align-self: start; }
+  .ajustes .mg-campo { min-width: 0; }
+  .ajustes .mg-campo__msg { padding-left: var(--space-5); }
+  .preferencia { align-items: flex-start; padding-top: var(--space-5); border-top: 1px solid var(--divisor); }
+  .preferencia .mg-check__input { top: var(--space-5); }
+  .preferencia__texto { display: flex; flex-direction: column; gap: 2px; }
+  .preferencia__ajuda { color: var(--cinza-500); font-weight: 400; }
 
-  .linha-texto {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-top: 8px; font-size: 13px; color: var(--muted);
-  }
-  .link-btn {
-    background: none; border: none; padding: 2px 4px; color: var(--muted);
-    font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline;
-  }
-  .link-btn:hover { color: var(--ink); }
+  /* 02 — Grupos */
+  .metricas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
+  .metricas .mg-metrica { grid-column: span 4; min-width: 0; }
+  .metricas .mg-legenda { color: var(--cinza-500); }
+  .mg-cartao--primario .mg-chip { background: var(--musgo-100); color: var(--musgo-800); }
+  @media (max-width: 720px) { .metricas .mg-metrica { grid-column: 1 / -1; } }
 
-  .campos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-  .campo label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .campo input {
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--ink);
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-  }
-  .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 14px; cursor: pointer; }
-  .check input { margin-top: 3px; accent-color: var(--accent); }
-  .check small { display: block; color: var(--muted); font-size: 12.5px; }
-
-  ol.passos { margin: 0; padding-left: 20px; font-size: 14px; }
-  ol.passos li + li { margin-top: 4px; }
-  .dica { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
-  code {
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-    font-size: 0.92em;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    padding: 0 4px;
-  }
-
-  /* Coluna da direita */
   .barra {
-    position: sticky; top: 0; z-index: 2;
-    background: var(--bg);
-    padding: 0 0 12px;
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--divisor);
   }
-  .barra-botoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .resumo { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
-  .resumo strong { color: var(--ink); font-weight: 600; }
-  .dist { font-variant-numeric: tabular-nums; }
-  .aviso {
-    margin: 10px 0 0; padding: 8px 12px; border-radius: 9px;
-    background: var(--warn-soft); color: var(--warn); font-size: 13.5px;
+  .barra.is-fixa { background: var(--off-white); }
+  .barra__espaco { flex: 1; }
+  @media (max-width: 560px) {
+    .barra #proximo { flex: 1 1 100%; }
+    .barra__espaco { display: none; }
   }
-  .aviso:empty { display: none; }
 
-  button {
-    font: inherit; font-size: 14px; cursor: pointer;
-    border-radius: 10px; padding: 8px 14px;
-    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  .grupos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
+  .grupo { grid-column: span 6; gap: var(--space-4); }
+  @media (max-width: 960px) { .grupo { grid-column: 1 / -1; } }
+  .grupo--copiado { background: var(--off-white); box-shadow: none; }
+  .grupo__topo { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+  .grupo__titulo { margin: 0; }
+  .grupo__meta { margin: calc(var(--space-2) * -1) 0 0; color: var(--cinza-500); font-variant-numeric: tabular-nums; }
+  .grupo__acao { margin-top: auto; align-self: flex-start; }
+
+  .msgs { list-style: none; margin: 0; padding: 0; }
+  .msg {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) 44px; gap: var(--space-4); align-items: start;
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--divisor);
   }
-  button:hover:not(:disabled) { border-color: var(--muted); }
-  button.primary {
-    background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600;
+  .msg:last-child { border-bottom: 1px solid var(--divisor); }
+  .msg__num { padding-top: 4px; font-variant-numeric: tabular-nums; }
+  .msg__texto { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+  .msg__tam {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 2px;
+    font-size: 13px; font-weight: 500; color: var(--cinza-500); font-variant-numeric: tabular-nums;
   }
-  button.primary:hover:not(:disabled) { filter: brightness(1.07); border-color: var(--accent); }
-  button:disabled { opacity: 0.55; cursor: default; }
+  .msg__barra { width: 100%; height: 3px; background: var(--cinza-100); }
+  .msg__barra span { display: block; height: 100%; background: var(--musgo-300); }
+  @media (max-width: 560px) {
+    .grupo, .ajustes { padding: var(--space-5); }
+    .msg { gap: var(--space-3); }
+  }
 
   .vazio {
-    border: 1.5px dashed var(--line); border-radius: 14px;
-    padding: 48px 20px; text-align: center; color: var(--muted);
+    grid-column: 1 / -1;
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+    padding: var(--space-9) var(--space-5);
+    border: 1px dashed var(--cinza-400);
+    text-align: center;
+  }
+  .vazio strong { font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  .vazio span { font-size: 15px; color: var(--cinza-500); }
+
+  /* 03 — Como enviar (seção escura) */
+  .escura { margin-top: var(--space-10); padding-block: var(--space-9); background: var(--musgo-950); color: var(--off-white); }
+  .escura__inner { display: flex; flex-direction: column; gap: var(--space-7); }
+  .escura .mg-secao { border-top-color: var(--musgo-800); }
+  .escura .mg-rotulo { color: var(--musgo-100); }
+  .escura__titulo {
+    margin: 0; max-width: 16ch;
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(36px, 5vw, 56px); line-height: 1; letter-spacing: -0.035em;
+  }
+  .passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+  @media (max-width: 960px) { .passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .passos { grid-template-columns: 1fr; } }
+  .passo { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--musgo-800); }
+  .passo__num { font-family: var(--font-display); font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.035em; color: var(--musgo-300); }
+  .passo h3 { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  .passo p, .dica { margin: 0; font-size: 15px; color: var(--cinza-300); }
+  .passo strong, .dica strong { color: var(--off-white); font-weight: 600; }
+  code.mg-chip { font-family: var(--font-sans); padding: 1px 10px; }
+  kbd {
+    font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+    padding: 1px 7px; border-radius: var(--radius-0);
+    background: var(--branco); color: var(--preto); border: 1px solid var(--cinza-300);
   }
 
-  .grupo {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px 16px;
-    transition: opacity 0.15s;
-  }
-  .grupo + .grupo { margin-top: 12px; }
-  .grupo.proximo { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .grupo.copiado { opacity: 0.6; }
-  .grupo.copiado:hover { opacity: 1; }
-  .grupo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .grupo-titulo { font-weight: 600; }
-  .grupo-meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .grupo-acoes { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .pill {
-    font-size: 12px; padding: 2px 9px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent); font-weight: 600;
-  }
-
-  .bolhas { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-  .bolha {
-    align-self: flex-end;
-    max-width: 94%;
-    background: var(--bubble);
-    border-radius: 12px 12px 4px 12px;
-    padding: 6px 10px 5px;
-    font-size: 14px;
-    line-height: 1.42;
-    overflow-wrap: anywhere;
-  }
-  .bolha .n {
-    float: right;
-    margin: 5px 0 0 12px;
-    font-size: 11px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .bolha.excedeu .n { color: var(--warn); font-weight: 700; }
-
+  /* Aviso rápido */
   .toast {
-    position: fixed; left: 50%; bottom: 24px;
-    transform: translate(-50%, 20px);
-    background: var(--ink); color: var(--bg);
-    padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    position: fixed; left: 50%; bottom: var(--space-5); z-index: 10;
+    transform: translate(-50%, 16px);
+    display: flex; align-items: center; gap: var(--space-3);
+    width: max-content; max-width: calc(100vw - 40px); box-sizing: border-box;
+    padding: var(--space-4) var(--space-5);
+    background: var(--musgo-950); color: var(--off-white);
+    border-radius: var(--radius-0); box-shadow: var(--sombra-elevada);
+    font-size: 15px; font-weight: 500;
     opacity: 0; pointer-events: none;
-    transition: opacity 0.18s, transform 0.18s;
-    max-width: calc(100vw - 32px);
+    transition: opacity .18s ease, transform .18s ease;
   }
+  .toast svg { flex: none; color: var(--musgo-300); }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Separador de mensagens</h1>
-    <p class="sub">Cole o texto, ele é dividido em mensagens curtas e em grupos. Depois é só copiar o script de cada grupo para o WhatsApp Web.</p>
-  </header>
 
-  <div class="layout">
-    <!-- Esquerda: texto e ajustes -->
-    <div>
-      <div class="panel">
-        <textarea id="texto" placeholder="Cole aqui o texto completo…" spellcheck="false"></textarea>
-        <div class="linha-texto">
-          <span id="contagem">0 caracteres</span>
-          <button class="link-btn" id="limpar" type="button">Limpar texto</button>
+<header class="container topo">
+  <span class="mg-rotulo">00 — WhatsApp Web</span>
+  <h1 class="titulo">Separador de mensagens.</h1>
+  <p class="mg-corpo-lg intro">Cole o texto e ele vira mensagens curtas, divididas em grupos. Depois é só copiar o script de cada grupo e colar no Console do WhatsApp Web.</p>
+</header>
+
+<main>
+  <!-- 01 — Texto -->
+  <section class="container secao" aria-labelledby="t-texto">
+    <div class="mg-secao">
+      <span class="mg-rotulo" id="t-texto">01 — Texto</span>
+      <span class="mg-rotulo mg-rotulo--mudo">Salvo neste navegador</span>
+    </div>
+
+    <div class="grid">
+      <div class="col-8 editor">
+        <label class="mg-rotulo" for="texto">Texto completo</label>
+        <textarea id="texto" class="editor__area" placeholder="Cole aqui o texto completo…" spellcheck="false"></textarea>
+        <div class="editor__rodape">
+          <span class="mg-legenda editor__contagem" id="contagem">0 caracteres</span>
+          <button type="button" class="mg-btn mg-btn--terciario mg-btn--m" id="limpar">Limpar texto</button>
+        </div>
+      </div>
+
+      <aside class="col-4 mg-cartao mg-cartao--padrao ajustes" aria-label="Ajustes">
+        <span class="mg-rotulo">Ajustes</span>
+
+        <div class="mg-campo">
+          <label class="mg-rotulo" for="limite">Máx. caracteres</label>
+          <input id="limite" class="mg-campo__input" type="number" inputmode="numeric" min="20" step="1" value="154" aria-describedby="limite-msg">
+          <p id="limite-msg" class="mg-campo__msg">Tamanho máximo de cada mensagem.</p>
         </div>
 
-        <div class="campos">
-          <div class="campo">
-            <label for="limite">Máx. caracteres</label>
-            <input id="limite" type="number" min="20" step="1" value="154">
-          </div>
-          <div class="campo">
-            <label for="grupos">Grupos</label>
-            <input id="grupos" type="number" min="1" max="50" step="1" value="6">
-          </div>
-          <div class="campo">
-            <label for="delay">Intervalo (s)</label>
-            <input id="delay" type="number" min="0" step="0.5" value="1">
-          </div>
+        <div class="mg-campo">
+          <label class="mg-rotulo" for="grupos">Grupos</label>
+          <input id="grupos" class="mg-campo__input" type="number" inputmode="numeric" min="1" max="50" step="1" value="6" aria-describedby="grupos-msg">
+          <p id="grupos-msg" class="mg-campo__msg">Em quantas partes dividir as mensagens.</p>
         </div>
 
-        <label class="check">
-          <input id="frases" type="checkbox" checked>
-          <span>Quebrar de preferência no fim das frases
-            <small>Evita cortar uma frase no meio quando dá. Desligado, cada mensagem é enchida até o limite.</small>
+        <div class="mg-campo">
+          <label class="mg-rotulo" for="delay">Intervalo (segundos)</label>
+          <input id="delay" class="mg-campo__input" type="number" inputmode="decimal" min="0" step="0.5" value="1" aria-describedby="delay-msg">
+          <p id="delay-msg" class="mg-campo__msg">Espera entre uma mensagem e outra.</p>
+        </div>
+
+        <label class="mg-check preferencia">
+          <input id="frases" type="checkbox" class="mg-check__input" checked>
+          <span class="mg-check__box" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          <span class="preferencia__texto">
+            <span>Quebrar no fim das frases</span>
+            <span class="mg-legenda preferencia__ajuda">Evita cortar uma frase no meio quando dá. Desligado, cada mensagem vai até o limite.</span>
           </span>
         </label>
-      </div>
+      </aside>
+    </div>
+  </section>
 
-      <div class="panel">
-        <h2>Como enviar</h2>
-        <ol class="passos">
-          <li>Abra o WhatsApp Web na conversa e clique na caixa de mensagem.</li>
-          <li>Aqui, clique em <b>Copiar grupo</b>.</li>
-          <li>No WhatsApp Web: <b>F12</b> → aba <b>Console</b>, cole (Ctrl+V) e dê Enter.</li>
-          <li>Espere terminar e volte aqui para copiar o próximo.</li>
-        </ol>
-        <p class="dica">Para mandar na mão: <code>###</code> no texto força o começo de uma mensagem nova, e <code>%%%</code> força o começo de um grupo novo.</p>
+  <!-- 02 — Grupos -->
+  <section class="container secao" aria-labelledby="t-grupos">
+    <div class="mg-secao">
+      <span class="mg-rotulo" id="t-grupos">02 — Grupos</span>
+      <span class="mg-rotulo mg-rotulo--mudo">Um script por grupo</span>
+    </div>
+
+    <div class="metricas">
+      <div class="mg-cartao mg-cartao--primario mg-metrica">
+        <span class="mg-rotulo">Mensagens</span>
+        <span class="mg-metrica__valor" id="m-msgs">0</span>
+        <span class="mg-chip" id="m-limite">até 154 caracteres cada</span>
+      </div>
+      <div class="mg-cartao mg-cartao--padrao mg-metrica">
+        <span class="mg-rotulo">Grupos</span>
+        <span class="mg-metrica__valor" id="m-grupos">0</span>
+        <span class="mg-chip" id="m-dist">—</span>
+      </div>
+      <div class="mg-cartao mg-cartao--padrao mg-metrica">
+        <span class="mg-rotulo">Copiados</span>
+        <span class="mg-metrica__valor" id="m-copiados">0</span>
+        <span class="mg-legenda" id="m-copiados-de">de 0 grupos</span>
       </div>
     </div>
 
-    <!-- Direita: grupos -->
-    <div>
-      <div class="barra">
-        <div class="barra-botoes">
-          <button class="primary" id="proximo" type="button" disabled>Copiar grupo 1</button>
-          <button id="recomecar" type="button" disabled>Recomeçar</button>
-          <button id="tripa" type="button" disabled title="Copia no formato antigo (### e %%%), para usar no gerar_mensagens.py">Copiar com ### / %%%</button>
-        </div>
-        <p class="resumo" id="resumo"></p>
-        <p class="aviso" id="aviso"></p>
-      </div>
-      <div id="lista"></div>
+    <div class="barra">
+      <button type="button" class="mg-btn mg-btn--primario mg-btn--g" id="proximo" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="0"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>
+        <span id="proximo-texto">Copiar grupo 1</span>
+      </button>
+      <button type="button" class="mg-btn mg-btn--secundario mg-btn--m" id="recomecar" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+        Recomeçar
+      </button>
+      <span class="barra__espaco"></span>
+      <button type="button" class="mg-btn mg-btn--terciario mg-btn--m" id="tripa" disabled title="Copia no formato antigo, para usar no gerar_mensagens.py">Copiar com ### / %%%</button>
     </div>
-  </div>
+
+    <div class="mg-aviso mg-aviso--info" id="aviso" role="status" hidden>
+      <svg class="mg-aviso__icone" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <p class="mg-aviso__texto" id="aviso-texto"></p>
+    </div>
+
+    <div class="grupos" id="lista"></div>
+  </section>
+
+  <!-- 03 — Como enviar -->
+  <section class="escura" aria-labelledby="t-enviar">
+    <div class="container escura__inner">
+      <div class="mg-secao">
+        <span class="mg-rotulo" id="t-enviar">03 — Como enviar</span>
+      </div>
+      <h2 class="escura__titulo">Do texto ao WhatsApp em quatro passos.</h2>
+      <ol class="passos">
+        <li class="passo">
+          <span class="passo__num" aria-hidden="true">01</span>
+          <h3>Abra a conversa</h3>
+          <p>Abra o WhatsApp Web na conversa e clique na caixa de mensagem.</p>
+        </li>
+        <li class="passo">
+          <span class="passo__num" aria-hidden="true">02</span>
+          <h3>Copie o grupo</h3>
+          <p>Aqui na página, clique em <strong>Copiar grupo</strong>.</p>
+        </li>
+        <li class="passo">
+          <span class="passo__num" aria-hidden="true">03</span>
+          <h3>Cole no Console</h3>
+          <p>No WhatsApp Web, aperte <kbd>F12</kbd>, vá na aba <strong>Console</strong>, cole com <kbd>Ctrl</kbd> + <kbd>V</kbd> e dê <kbd>Enter</kbd>.</p>
+        </li>
+        <li class="passo">
+          <span class="passo__num" aria-hidden="true">04</span>
+          <h3>Repita</h3>
+          <p>Espere o envio terminar e volte para copiar o próximo grupo.</p>
+        </li>
+      </ol>
+      <p class="dica">Para separar na mão: <code class="mg-chip">###</code> no texto força uma mensagem nova e <code class="mg-chip">%%%</code> força um grupo novo.</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+  <span id="toast-texto"></span>
 </div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
   // ==========================================================================
@@ -307,7 +337,7 @@
   // Quão bom é cortar depois deste token: 3 = fim de frase, 2 = vírgula/;/:, 0 = qualquer lugar.
   function pontuacaoCorte(token, seguinte) {
     if (token.fimLinha || FIM_FRASE.test(token.t)) return 3;
-    if (!TEM_LETRA.test(token.t) && seguinte && COMECA_MAIUSCULA.test(seguinte.t)) return 3; // "…amor 😍 Hoje…"
+    if (!TEM_LETRA.test(token.t) && seguinte && COMECA_MAIUSCULA.test(seguinte.t)) return 3; // emoji fechando frase
     if (FIM_ORACAO.test(token.t)) return 2;
     return 0;
   }
@@ -422,16 +452,23 @@
   const ui = {
     texto: $('#texto'), limite: $('#limite'), grupos: $('#grupos'), delay: $('#delay'), frases: $('#frases'),
     contagem: $('#contagem'), limpar: $('#limpar'),
-    proximo: $('#proximo'), recomecar: $('#recomecar'), tripa: $('#tripa'),
-    resumo: $('#resumo'), aviso: $('#aviso'), lista: $('#lista'), toast: $('#toast'),
+    mMsgs: $('#m-msgs'), mLimite: $('#m-limite'), mGrupos: $('#m-grupos'), mDist: $('#m-dist'),
+    mCopiados: $('#m-copiados'), mCopiadosDe: $('#m-copiados-de'),
+    barra: $('.barra'),
+    proximo: $('#proximo'), proximoTexto: $('#proximo-texto'), recomecar: $('#recomecar'), tripa: $('#tripa'),
+    aviso: $('#aviso'), avisoTexto: $('#aviso-texto'), lista: $('#lista'),
+    toast: $('#toast'), toastTexto: $('#toast-texto'),
   };
   const CHAVE = 'separador-mensagens-v1';
+
+  const ICONE_COPIAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="0"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>';
 
   let resultado = { grupos: [], manual: false };
   let copiados = new Set(); // assinaturas dos grupos já copiados
   const assinatura = (g, i) => i + '|' + JSON.stringify(g);
   const fmt = (n) => n.toLocaleString('pt-BR');
   const pl = (n, um, varios) => `${fmt(n)} ${n === 1 ? um : varios}`;
+  const dois = (n) => String(n).padStart(2, '0');
 
   function el(tag, attrs = {}, ...filhos) {
     const n = document.createElement(tag);
@@ -442,6 +479,12 @@
     }
     for (const f of filhos.flat()) if (f != null && f !== false) n.append(f);
     return n;
+  }
+
+  function icone(svg) {
+    const t = document.createElement('template');
+    t.innerHTML = svg;
+    return t.content.firstChild;
   }
 
   function lerConfig() {
@@ -481,7 +524,7 @@
 
   let timerToast;
   function toast(msg) {
-    ui.toast.textContent = msg;
+    ui.toastTexto.textContent = msg;
     ui.toast.classList.add('on');
     clearTimeout(timerToast);
     timerToast = setTimeout(() => ui.toast.classList.remove('on'), 2800);
@@ -512,58 +555,82 @@
     salvar();
   }
 
+  function mostrarAviso(texto, tipo) {
+    ui.aviso.hidden = !texto;
+    ui.aviso.className = `mg-aviso mg-aviso--${tipo || 'info'}`;
+    ui.avisoTexto.textContent = texto || '';
+  }
+
+  function cartaoGrupo(g, i, total, estado, cfg) {
+    const chars = g.reduce((s, t) => s + tam(t), 0);
+    const badge = { copiado: ['ativo', 'Copiado'], proximo: ['pendente', 'Próximo'], fila: ['neutro', 'Na fila'] }[estado];
+    const classes = ['mg-cartao', 'grupo',
+      estado === 'proximo' ? 'mg-cartao--destaque' : 'mg-cartao--padrao',
+      estado === 'copiado' ? 'grupo--copiado' : ''].join(' ');
+
+    return el('article', { class: classes, 'aria-label': `Grupo ${i + 1} de ${total}` },
+      el('div', { class: 'grupo__topo' },
+        el('span', { class: 'mg-rotulo' }, `Grupo ${dois(i + 1)} de ${dois(total)}`),
+        el('span', { class: `mg-badge mg-badge--${badge[0]}` },
+          el('span', { class: 'mg-badge__ponto', 'aria-hidden': 'true' }), badge[1]),
+      ),
+      el('h3', { class: 'mg-h3 grupo__titulo' }, pl(g.length, 'mensagem', 'mensagens')),
+      el('p', { class: 'mg-legenda grupo__meta' }, pl(chars, 'caractere', 'caracteres')),
+      el('ol', { class: 'msgs' },
+        g.map((t, j) => el('li', { class: 'msg' },
+          el('span', { class: 'mg-rotulo mg-rotulo--mudo msg__num', 'aria-hidden': 'true' }, dois(j + 1)),
+          el('span', { class: 'msg__texto' }, t),
+          el('span', { class: 'msg__tam', title: `${tam(t)} de ${cfg.limite} caracteres` },
+            String(tam(t)),
+            el('span', { class: 'msg__barra', 'aria-hidden': 'true' },
+              el('span', { style: `width:${Math.min(100, (tam(t) / cfg.limite) * 100).toFixed(1)}%` }))),
+        )),
+      ),
+      el('button', {
+        type: 'button',
+        class: `mg-btn mg-btn--m grupo__acao ${estado === 'proximo' ? 'mg-btn--primario' : 'mg-btn--secundario'}`,
+        onclick: () => copiarGrupo(i),
+      }, icone(ICONE_COPIAR), estado === 'copiado' ? 'Copiar de novo' : 'Copiar grupo'),
+    );
+  }
+
   function render(cfg) {
     const { grupos, manual } = resultado;
     const sigs = grupos.map(assinatura);
     const total = grupos.reduce((s, g) => s + g.length, 0);
+    const qtdCopiados = sigs.filter((s) => copiados.has(s)).length;
 
     ui.contagem.textContent = pl(tam(ui.texto.value), 'caractere', 'caracteres');
+    ui.mMsgs.textContent = fmt(total);
+    ui.mLimite.textContent = `até ${fmt(cfg.limite)} caracteres cada`;
+    ui.mGrupos.textContent = fmt(grupos.length);
+    ui.mDist.textContent = grupos.length ? grupos.map((g) => g.length).join(' · ') : '—';
+    ui.mCopiados.textContent = fmt(qtdCopiados);
+    ui.mCopiadosDe.textContent = `de ${pl(grupos.length, 'grupo', 'grupos')}`;
 
     if (!total) {
-      ui.resumo.textContent = '';
-      ui.aviso.textContent = '';
-      ui.proximo.textContent = 'Copiar grupo 1';
+      mostrarAviso('');
+      ui.proximoTexto.textContent = 'Copiar grupo 1';
       ui.proximo.disabled = ui.recomecar.disabled = ui.tripa.disabled = true;
-      ui.lista.replaceChildren(el('div', { class: 'vazio' }, 'As mensagens separadas aparecem aqui.'));
+      ui.lista.replaceChildren(el('div', { class: 'vazio' },
+        el('strong', {}, 'Nenhuma mensagem ainda.'),
+        el('span', {}, 'Cole o texto no campo acima e os grupos aparecem aqui.')));
       return;
     }
 
-    ui.resumo.replaceChildren(
-      el('strong', {}, pl(total, 'mensagem', 'mensagens')), ' em ',
-      el('strong', {}, pl(grupos.length, 'grupo', 'grupos')), '  ·  ',
-      el('span', { class: 'dist' }, grupos.map((g) => g.length).join(' · ')),
-    );
-
-    if (manual) ui.aviso.textContent = 'O texto tem %%%, então os grupos seguem essas marcações (o campo "Grupos" foi ignorado).';
-    else if (total < cfg.grupos) ui.aviso.textContent = `Só deu ${pl(total, 'mensagem', 'mensagens')}, então ficaram ${pl(total, 'grupo', 'grupos')}.`;
-    else ui.aviso.textContent = '';
+    if (manual) mostrarAviso('O texto tem %%%, então os grupos seguem essas marcações e o campo "Grupos" foi ignorado.', 'info');
+    else if (total < cfg.grupos) mostrarAviso(`Só deu ${pl(total, 'mensagem', 'mensagens')}, então ficaram ${pl(total, 'grupo', 'grupos')}.`, 'aviso');
+    else mostrarAviso('');
 
     const prox = sigs.findIndex((s) => !copiados.has(s));
     ui.proximo.disabled = prox === -1;
-    ui.proximo.textContent = prox === -1 ? 'Todos os grupos copiados ✓' : `Copiar grupo ${prox + 1} de ${grupos.length}`;
-    ui.recomecar.disabled = copiados.size === 0;
+    ui.proximoTexto.textContent = prox === -1 ? 'Todos os grupos copiados' : `Copiar grupo ${prox + 1} de ${grupos.length}`;
+    ui.recomecar.disabled = qtdCopiados === 0;
     ui.tripa.disabled = false;
 
     ui.lista.replaceChildren(...grupos.map((g, i) => {
-      const foi = copiados.has(sigs[i]);
-      const chars = g.reduce((s, t) => s + tam(t), 0);
-      return el('section', { class: 'grupo' + (foi ? ' copiado' : '') + (i === prox ? ' proximo' : '') },
-        el('div', { class: 'grupo-head' },
-          el('div', {},
-            el('div', { class: 'grupo-titulo' }, `Grupo ${i + 1}`),
-            el('div', { class: 'grupo-meta' }, `${pl(g.length, 'mensagem', 'mensagens')} · ${pl(chars, 'caractere', 'caracteres')}`),
-          ),
-          el('div', { class: 'grupo-acoes' },
-            foi ? el('span', { class: 'pill' }, 'Copiado') : null,
-            el('button', { type: 'button', class: i === prox ? 'primary' : '', onclick: () => copiarGrupo(i) },
-              foi ? 'Copiar de novo' : 'Copiar grupo'),
-          ),
-        ),
-        el('div', { class: 'bolhas' },
-          g.map((t) => el('div', { class: 'bolha' + (tam(t) > cfg.limite ? ' excedeu' : '') },
-            el('span', { class: 'n' }, String(tam(t))), t)),
-        ),
-      );
+      const estado = copiados.has(sigs[i]) ? 'copiado' : i === prox ? 'proximo' : 'fila';
+      return cartaoGrupo(g, i, grupos.length, estado, cfg);
     }));
   }
 
@@ -593,7 +660,7 @@
   ui.recomecar.addEventListener('click', () => { copiados.clear(); render(lerConfig()); salvar(); });
   ui.tripa.addEventListener('click', async () => {
     const ok = await copiar(resultado.grupos.map((g) => g.join('###')).join('%%%'));
-    toast(ok ? 'Copiado no formato ### / %%% (serve no gerar_mensagens.py).' : 'Não consegui copiar.');
+    toast(ok ? 'Copiado no formato ### / %%%, que serve no gerar_mensagens.py.' : 'Não consegui copiar.');
   });
   ui.limpar.addEventListener('click', () => {
     if (ui.texto.value.trim() && !confirm('Apagar o texto?')) return;
@@ -603,8 +670,14 @@
     ui.texto.focus();
   });
 
+  // A barra de botões só ganha fundo quando está grudada no topo da tela.
+  const marcarBarra = () => ui.barra.classList.toggle('is-fixa', ui.barra.getBoundingClientRect().top <= 0);
+  addEventListener('scroll', marcarBarra, { passive: true });
+  addEventListener('resize', marcarBarra);
+
   carregar();
   atualizar();
+  marcarBarra();
 </script>
 </body>
 </html>
